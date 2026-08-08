@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Ask the Asteroid Database</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        input[type=text] {
+            width: 70%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f0f0f0;
+        }
+
+        .error {
+            color: red;
+            margin-top: 15px;
+        }
+
+        .sql-box {
+            background: #f7f7f7;
+            padding: 10px;
+            margin-top: 15px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Ask the Asteroid Database</h1>
+    <p>Type a question in plain English about NASA's near-Earth asteroid data.</p>
+
+    <form id="questionForm">
+        <input type="text" id="question" placeholder="e.g. Which asteroids are hazardous?" required>
+        <button type="submit">Ask</button>
+    </form>
+
+    <div id="results"></div>
+
+    <script>
+        document.getElementById("questionForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const question = document.getElementById("question").value;
+            const resultsDiv = document.getElementById("results");
+            resultsDiv.innerHTML = "Thinking...";
+
+            const response = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: question })
+            });
+            const data = await response.json();
+
+            if (data.error) {
+                resultsDiv.innerHTML = `<p class="error">${data.error}</p>`;
+                return;
+            }
+
+            let html = `<div class="sql-box">${data.sql}</div>`;
+
+            if (data.rows.length === 0) {
+                html += "<p>No results found.</p>";
+            } else {
+                html += "<table><tr>" + data.columns.map(c => `<th>${c}</th>`).join("") + "</tr>";
+                for (const row of data.rows) {
+                    html += "<tr>" + row.map(v => `<td>${v}</td>`).join("") + "</tr>";
+                }
+                html += "</table>";
+            }
+
+            resultsDiv.innerHTML = html;
+        });
+    </script>
+</body>
+
+</html>

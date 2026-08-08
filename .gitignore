@@ -1,0 +1,10 @@
+.env
+testenv/
+__pycache__/
+*.pyc
+data/*.json
+.vscode/
+.DS_Store
+venv/
+neo_raw.json
+neo_clean.json
