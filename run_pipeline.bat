@@ -20,6 +20,9 @@ if errorlevel 1 goto ERROR
 python export.py
 if errorlevel 1 goto ERROR
 
+python migrate_to_cloud.py
+if errorlevel 1 goto ERROR
+
 echo.
 echo ========================================
 echo Pipeline completed successfully
